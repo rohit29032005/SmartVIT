@@ -1,0 +1,933 @@
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>VIT Smart Chatbot</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            height: 100vh;
+            margin: 0;
+            padding-top: 30px;
+        }
+        #chat-container {
+            width: 100%;
+            max-width: 600px;
+            background: #fff;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        #chatbox {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            height: 400px;
+        }
+        .message {
+            margin: 10px 0;
+            padding: 10px 15px;
+            border-radius: 15px;
+            max-width: 85%;
+            line-height: 1.4;
+        }
+        .user {
+            background: #007bff;
+            color: #fff;
+            align-self: flex-end;
+            border-bottom-right-radius: 0;
+        }
+        .bot {
+            background: #e9ecef;
+            color: #333;
+            align-self: flex-start;
+            border-bottom-left-radius: 0;
+        }
+        #input-area {
+            display: flex;
+            border-top: 1px solid #ddd;
+        }
+        #userInput {
+            flex: 1;
+            padding: 15px;
+            font-size: 16px;
+            border: none;
+            outline: none;
+        }
+        #sendBtn {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 0 20px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.2s ease;
+        }
+        #sendBtn:hover {
+            background: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <div id="chat-container">
+        <div id="chatbox"></div>
+        <div id="input-area">
+            <input type="text" id="userInput" placeholder="Type your question here..." autofocus>
+            <button id="sendBtn" onclick="sendQuery()">Send</button>
+        </div>
+    </div>
+
+    <script>
+        const chatbox = document.getElementById('chatbox');
+        const input = document.getElementById('userInput');
+
+        function appendMessage(sender, text, cls) {
+            const div = document.createElement('div');
+            div.classList.add('message', cls);
+            div.innerHTML = `<strong>${sender}:</strong> ${text}`;
+            chatbox.appendChild(div);
+            chatbox.scrollTop = chatbox.scrollHeight;
+        }
+
+        async function sendQuery() {
+            const query = input.value.trim();
+            if (!query) return;
+            
+            appendMessage('You', query, 'user');
+            input.value = '';
+
+            try {
+                const response = await fetch('http://127.0.0.1:8000/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ query: query })
+                });
+
+                const data = await response.json();
+
+                if (data.results) {
+                    data.results.forEach((res, idx) => {
+                        appendMessage('Bot', res, 'bot');
+                    });
+                }
+            } catch (err) {
+                appendMessage('Bot', 'Error connecting to API.', 'bot');
+            }
+        }
+
+        input.addEventListener("keypress", function(e) {
+            if (e.key === 'Enter') sendQuery();
+        });
+    </script>
+</body>
+</html> -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>SmartVIT Chat</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: radial-gradient(circle at top, #2b6cf6 0, #020617 45%, #020617 100%);
+            color: #0f172a;
+        }
+
+        .app-shell {
+            width: 100%;
+            max-width: 1100px;
+            height: 680px;
+            padding: 20px;
+        }
+
+        #chat-container {
+            height: 100%;
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            gap: 16px;
+        }
+
+        /* Left sidebar */
+        .sidebar {
+            background: rgba(15, 23, 42, 0.85);
+            border-radius: 20px;
+            padding: 18px 16px;
+            color: #e5e7eb;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
+            backdrop-filter: blur(18px);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .brand-logo {
+            width: 34px;
+            height: 34px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #38bdf8, #6366f1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 18px;
+            box-shadow: 0 10px 25px rgba(37, 99, 235, 0.6);
+        }
+
+        .brand-text-main {
+            font-weight: 600;
+            letter-spacing: 0.04em;
+        }
+
+        .brand-text-sub {
+            font-size: 11px;
+            text-transform: uppercase;
+            opacity: 0.65;
+            letter-spacing: 0.16em;
+        }
+
+        .status-pill {
+            margin-top: 8px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(148, 163, 184, 0.35);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #22c55e;
+            box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.28);
+        }
+
+        .sidebar-section-title {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.16em;
+            color: #9ca3af;
+            margin: 18px 0 8px;
+        }
+
+        .preset-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .preset-btn {
+            border-radius: 12px;
+            border: 1px solid rgba(148, 163, 184, 0.35);
+            background: rgba(15, 23, 42, 0.6);
+            color: #e5e7eb;
+            padding: 9px 10px;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+        }
+
+        .preset-btn span {
+            opacity: 0.88;
+        }
+
+        .preset-btn small {
+            font-size: 11px;
+            opacity: 0.6;
+        }
+
+        .preset-btn:hover {
+            transform: translateY(-1px);
+            background: rgba(37, 46, 77, 0.9);
+            border-color: rgba(129, 140, 248, 0.8);
+            box-shadow: 0 16px 40px rgba(15, 23, 42, 0.85);
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            font-size: 11px;
+            color: #9ca3af;
+            border-top: 1px solid rgba(148, 163, 184, 0.25);
+            padding-top: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .badge-small {
+            padding: 3px 8px;
+            border-radius: 999px;
+            background: rgba(251, 191, 36, 0.12);
+            border: 1px solid rgba(250, 204, 21, 0.4);
+            color: #fde68a;
+            font-size: 10px;
+        }
+
+        /* Main panel */
+        .main-panel {
+            background: rgba(15, 23, 42, 0.9);
+            border-radius: 24px;
+            padding: 16px 18px 14px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 20px 55px rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(22px);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+        }
+
+        .main-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.35);
+            margin-bottom: 10px;
+        }
+
+        .header-left {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header-title {
+            font-size: 14px;
+            color: #e5e7eb;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .header-title span {
+            font-weight: 500;
+        }
+
+        .header-subtitle {
+            font-size: 12px;
+            color: #9ca3af;
+            margin-top: 2px;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: #9ca3af;
+        }
+
+        .pill {
+            border-radius: 999px;
+            padding: 4px 10px;
+            background: rgba(15, 23, 42, 0.7);
+            border: 1px solid rgba(148, 163, 184, 0.4);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .pill-icon {
+            width: 16px;
+            height: 16px;
+            border-radius: 999px;
+            background: radial-gradient(circle at 30% 0, #a5b4fc 0, #4f46e5 40%, #0f172a 100%);
+        }
+
+        /* Chat area */
+        #chatbox {
+            flex: 1;
+            padding: 10px 4px 6px;
+            overflow-y: auto;
+            margin-bottom: 8px;
+            scroll-behavior: smooth;
+        }
+
+        .message-row {
+            display: flex;
+            margin-bottom: 10px;
+        }
+
+        .message-row.user-row {
+            justify-content: flex-end;
+        }
+
+        .message-row.bot-row {
+            justify-content: flex-start;
+        }
+
+        .avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 999px;
+            background: radial-gradient(circle at 30% 0, #38bdf8 0, #6366f1 45%, #0f172a 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+            margin-right: 8px;
+            flex-shrink: 0;
+            box-shadow: 0 10px 25px rgba(37, 99, 235, 0.75);
+        }
+
+        .user-row .avatar {
+            order: 2;
+            margin-right: 0;
+            margin-left: 8px;
+            background: radial-gradient(circle at 30% 0, #f97316 0, #ec4899 45%, #0f172a 100%);
+            box-shadow: 0 10px 25px rgba(236, 72, 153, 0.7);
+        }
+
+        .message {
+            max-width: 72%;
+            padding: 10px 12px;
+            border-radius: 16px;
+            border-bottom-left-radius: 4px;
+            background: linear-gradient(135deg, rgba(31, 41, 55, 0.98), rgba(15, 23, 42, 0.95));
+            color: #e5e7eb;
+            font-size: 13px;
+            line-height: 1.45;
+            box-shadow: 0 12px 32px rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(148, 163, 184, 0.6);
+        }
+
+        .user-row .message {
+            border-radius: 16px;
+            border-bottom-right-radius: 4px;
+            border-bottom-left-radius: 16px;
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            color: #022c22;
+            box-shadow: 0 12px 32px rgba(22, 163, 74, 0.7);
+            border: none;
+        }
+
+        .message strong {
+            font-weight: 600;
+            font-size: 11px;
+            display: block;
+            margin-bottom: 3px;
+            opacity: 0.9;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .message-text {
+            font-weight: 400;
+        }
+
+        /* Input area */
+        #input-area {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding-top: 8px;
+            border-top: 1px solid rgba(148, 163, 184, 0.35);
+        }
+
+        #userInput {
+            flex: 1;
+            padding: 10px 12px;
+            font-size: 14px;
+            border-radius: 999px;
+            border: 1px solid rgba(148, 163, 184, 0.6);
+            background: rgba(15, 23, 42, 0.9);
+            color: #e5e7eb;
+            outline: none;
+            box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.6);
+        }
+
+        #userInput::placeholder {
+            color: #6b7280;
+        }
+
+        #sendBtn {
+            border-radius: 999px;
+            border: none;
+            padding: 10px 18px;
+            font-size: 13px;
+            font-weight: 500;
+            background: linear-gradient(135deg, #3b82f6, #22c55e);
+            color: white;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 14px 35px rgba(59, 130, 246, 0.6);
+            transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+        }
+
+        #sendBtn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 18px 45px rgba(59, 130, 246, 0.8);
+            filter: brightness(1.06);
+        }
+
+        #sendBtn:active {
+            transform: translateY(0);
+            box-shadow: 0 10px 25px rgba(59, 130, 246, 0.75);
+            filter: brightness(0.96);
+        }
+
+        .send-icon {
+            width: 14px;
+            height: 14px;
+            border-radius: 999px;
+            background: radial-gradient(circle at 30% 0, #bbf7d0 0, #22c55e 45%, #15803d 100%);
+        }
+
+        .hint-text {
+            font-size: 11px;
+            color: #6b7280;
+            margin-top: 3px;
+        }
+
+        /* Responsive */
+        @media (max-width: 820px) {
+            .app-shell {
+                height: 100vh;
+                padding: 12px;
+            }
+
+            #chat-container {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                display: none;
+            }
+
+            .main-panel {
+                padding: 14px 12px 10px;
+            }
+
+            .message {
+                max-width: 78%;
+            }
+        }
+
+        * {
+    box-sizing: border-box;
+}
+
+/* Mobile-first defaults */
+html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+}
+
+body {
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: radial-gradient(circle at top, #2b6cf6 0, #020617 45%, #020617 100%);
+    color: #0f172a;
+    display: flex;
+    justify-content: center;
+    align-items: stretch;
+}
+
+/* Use full safe-area on Android/modern browsers */
+.app-shell {
+    width: 100%;
+    height: 100vh;
+    padding: env(safe-area-inset-top, 8px) 8px env(safe-area-inset-bottom, 8px);
+    max-width: 1100px;
+}
+
+/* One-column (mobile) by default */
+#chat-container {
+    height: 100%;
+    display: grid;
+    grid-template-columns: 1fr;
+}
+
+/* Sidebar: hidden on phones, visible on wider screens */
+.sidebar {
+    display: none;
+    background: rgba(15, 23, 42, 0.85);
+    border-radius: 20px;
+    padding: 18px 16px;
+    color: #e5e7eb;
+    flex-direction: column;
+    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(18px);
+}
+
+/* Main panel full-screen on mobile */
+.main-panel {
+    background: rgba(15, 23, 42, 0.95);
+    border-radius: 18px;
+    padding: 12px 10px 10px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 16px 40px rgba(15, 23, 42, 0.95);
+    backdrop-filter: blur(18px);
+    border: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+/* Header adjustments for small screens */
+.main-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.35);
+    margin-bottom: 6px;
+    gap: 8px;
+}
+
+.header-title {
+    font-size: 13px;
+}
+
+.header-subtitle {
+    font-size: 11px;
+}
+
+/* Chatbox takes all remaining height */
+#chatbox {
+    flex: 1;
+    padding: 8px 2px 4px;
+    overflow-y: auto;
+    margin-bottom: 6px;
+    scroll-behavior: smooth;
+}
+
+/* Message rows and bubbles */
+.message-row {
+    display: flex;
+    margin-bottom: 8px;
+}
+
+.message-row.user-row {
+    justify-content: flex-end;
+}
+
+.message-row.bot-row {
+    justify-content: flex-start;
+}
+
+.avatar {
+    width: 26px;
+    height: 26px;
+    border-radius: 999px;
+    background: radial-gradient(circle at 30% 0, #38bdf8 0, #6366f1 45%, #0f172a 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 13px;
+    font-weight: 600;
+    margin-right: 6px;
+    flex-shrink: 0;
+}
+
+.user-row .avatar {
+    margin-left: 6px;
+}
+
+.message {
+    max-width: 82vw; /* Wider bubbles on phones */
+    padding: 9px 11px;
+    border-radius: 15px;
+    border-bottom-left-radius: 4px;
+    background: linear-gradient(135deg, rgba(31, 41, 55, 0.98), rgba(15, 23, 42, 0.95));
+    color: #e5e7eb;
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+.user-row .message {
+    border-radius: 15px;
+    border-bottom-right-radius: 4px;
+    border-bottom-left-radius: 15px;
+}
+
+/* Input area fixed at bottom of panel */
+#input-area {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding-top: 6px;
+    border-top: 1px solid rgba(148, 163, 184, 0.35);
+}
+
+#userInput {
+    flex: 1;
+    padding: 11px 13px;
+    font-size: 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(148, 163, 184, 0.6);
+    background: rgba(15, 23, 42, 0.9);
+    color: #e5e7eb;
+    outline: none;
+}
+
+/* Big touch-friendly button */
+#sendBtn {
+    border-radius: 999px;
+    border: none;
+    padding: 11px 16px;
+    font-size: 13px;
+    min-height: 40px;
+}
+
+/* Tablet and up: show sidebar and use 2-column layout */
+@media (min-width: 820px) {
+    .app-shell {
+        height: 680px;
+        padding: 20px;
+    }
+
+    #chat-container {
+        grid-template-columns: 260px 1fr;
+        gap: 16px;
+    }
+
+    .sidebar {
+        display: flex;
+    }
+
+    .main-panel {
+        border-radius: 24px;
+        padding: 16px 18px 14px;
+    }
+
+    #chatbox {
+        padding: 10px 4px 6px;
+    }
+
+    .message {
+        max-width: 72%;
+    }
+}
+
+/* Larger desktop tweaks */
+@media (min-width: 1024px) {
+    .app-shell {
+        padding: 24px;
+    }
+}
+
+    </style>
+</head>
+<body>
+<div class="app-shell">
+    <div id="chat-container">
+        <!-- LEFT SIDEBAR -->
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-logo">S</div>
+                <div>
+                    <div class="brand-text-main">SmartVIT</div>
+                    <div class="brand-text-sub">Campus AI assistant</div>
+                    <div class="status-pill">
+                        <span class="status-dot"></span>
+                        <span>Online · Ready</span>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <div class="sidebar-section-title">Quick prompts</div>
+                <div class="preset-list">
+                    <button class="preset-btn" onclick="fillPrompt('Explain today\'s timetable')">
+                        <span>Explain today’s timetable</span>
+                        <small>Schedule</small>
+                    </button>
+                    <button class="preset-btn" onclick="fillPrompt('Summarise my last semester performance')">
+                        <span>Summarise last semester</span>
+                        <small>Academics</small>
+                    </button>
+                    <button class="preset-btn" onclick="fillPrompt('What are important deadlines this week?')">
+                        <span>Deadlines this week</span>
+                        <small>Planner</small>
+                    </button>
+                </div>
+            </div>
+
+            <div class="sidebar-footer">
+                <span>SmartVIT · v1.0</span>
+                <span class="badge-small">Dev build</span>
+            </div>
+        </aside>
+
+        <!-- MAIN PANEL -->
+        <main class="main-panel">
+            <header class="main-header">
+                <div class="header-left">
+                    <div class="header-title">
+                        <span>SmartVIT Chat</span>
+                        <span style="font-size:11px; padding:2px 8px; border-radius:999px; background:rgba(15,23,42,0.8); border:1px solid rgba(148,163,184,0.5); color:#9ca3af;">
+                            BETA
+                        </span>
+                    </div>
+                    <div class="header-subtitle">
+                        Ask campus, academic, or general questions in natural language.
+                    </div>
+                </div>
+                <div class="header-right">
+                    <div class="pill">
+                        <div class="pill-icon"></div>
+                        <span>Model · SmartVIT</span>
+                    </div>
+                </div>
+            </header>
+
+            <div id="chatbox"></div>
+
+            <div class="hint-text">
+                SmartVIT may generate incorrect information. Verify critical answers with official sources.
+            </div>
+
+            <div id="input-area">
+                <input type="text" id="userInput" placeholder="Ask SmartVIT anything about VIT, courses, or beyond..." autofocus>
+                <button id="sendBtn" onclick="sendQuery()">
+                    <div class="send-icon"></div>
+                    <span>Send</span>
+                </button>
+            </div>
+        </main>
+    </div>
+</div>
+
+<script>
+    const chatbox = document.getElementById('chatbox');
+    const input = document.getElementById('userInput');
+
+    function createMessageElement(sender, text, isUser) {
+        const row = document.createElement('div');
+        row.classList.add('message-row', isUser ? 'user-row' : 'bot-row');
+
+        const avatar = document.createElement('div');
+        avatar.classList.add('avatar');
+        avatar.textContent = isUser ? 'Y' : 'S';
+
+        const bubble = document.createElement('div');
+        bubble.classList.add('message');
+
+        const strong = document.createElement('strong');
+        strong.textContent = isUser ? 'You' : 'SmartVIT';
+
+        const span = document.createElement('div');
+        span.classList.add('message-text');
+        span.textContent = text;
+
+        bubble.appendChild(strong);
+        bubble.appendChild(span);
+
+        if (isUser) {
+            row.appendChild(bubble);
+            row.appendChild(avatar);
+        } else {
+            row.appendChild(avatar);
+            row.appendChild(bubble);
+        }
+
+        return row;
+    }
+
+    function appendMessage(sender, text, cls) {
+        const isUser = cls === 'user';
+        const messageElement = createMessageElement(sender, text, isUser);
+        chatbox.appendChild(messageElement);
+        chatbox.scrollTop = chatbox.scrollHeight;
+    }
+
+    async function sendQuery() {
+        const query = input.value.trim();
+        if (!query) return;
+
+        appendMessage('You', query, 'user');
+        input.value = '';
+
+        // Optional: typing indicator
+        const typingRow = document.createElement('div');
+        typingRow.classList.add('message-row', 'bot-row');
+        const avatar = document.createElement('div');
+        avatar.classList.add('avatar');
+        avatar.textContent = 'S';
+        const bubble = document.createElement('div');
+        bubble.classList.add('message');
+        const strong = document.createElement('strong');
+        strong.textContent = 'SmartVIT';
+        const dots = document.createElement('div');
+        dots.classList.add('message-text');
+        dots.textContent = 'Thinking...';
+        bubble.appendChild(strong);
+        bubble.appendChild(dots);
+        typingRow.appendChild(avatar);
+        typingRow.appendChild(bubble);
+        chatbox.appendChild(typingRow);
+        chatbox.scrollTop = chatbox.scrollHeight;
+
+        try {
+            const response = await fetch('http://127.0.0.1:8000/chat', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ query: query })
+            });
+
+            const data = await response.json();
+            chatbox.removeChild(typingRow);
+
+            if (data.results) {
+                data.results.forEach(res => {
+                    appendMessage('SmartVIT', res, 'bot');
+                });
+            } else {
+                appendMessage('SmartVIT', 'No response received from API.', 'bot');
+            }
+        } catch (err) {
+            chatbox.removeChild(typingRow);
+            appendMessage('SmartVIT', 'Error connecting to API.', 'bot');
+        }
+    }
+
+    input.addEventListener('keypress', function (e) {
+        if (e.key === 'Enter') sendQuery();
+    });
+
+    function fillPrompt(text) {
+        input.value = text;
+        input.focus();
+    }
+
+    // Optional welcome message
+    window.addEventListener('load', () => {
+        appendMessage('SmartVIT',
+            'Hi, this is SmartVIT. Ask anything about VIT, your courses, or general queries and the chatbot API will answer.',
+            'bot'
+        );
+    });
+</script>
+</body>
+</html>
+
